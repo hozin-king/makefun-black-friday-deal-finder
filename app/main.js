@@ -111,11 +111,16 @@ function render() {
   const sort = document.getElementById('sort');
   q.addEventListener('input', () => {
     state.q = q.value;
+    // Re-rendering rebuilds the search box, so remember where the caret was:
+    // without this, typing in the middle of a query jumps the caret to the end
+    // on every keystroke.
+    const start = q.selectionStart ?? q.value.length;
+    const end = q.selectionEnd ?? q.value.length;
     setHash(state);
     render();
     const again = document.getElementById('q');
     again.focus();
-    again.setSelectionRange(again.value.length, again.value.length);
+    again.setSelectionRange(Math.min(start, again.value.length), Math.min(end, again.value.length));
   });
   store.addEventListener('change', () => {
     state.store = store.value;
